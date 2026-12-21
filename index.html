@@ -1,0 +1,1667 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>雨夜聽瀾 · Rainy Wave</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;600&family=Noto+Serif+TC:wght@300;400;500;600;700&display=swap');
+
+        :root {
+            --bg-deep: #0b1115;
+            --bg-mid: #121b21;
+            --bg-top: #182329;
+            --glass: rgba(16, 24, 29, 0.72);
+            --glass-border: rgba(226, 232, 228, 0.11);
+            --sage: #8da69c;
+            --ivory: #f0eee9;
+            --amber: #f3c978;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background: radial-gradient(circle at 50% 0%, #1c2930 0%, #10181e 48%, #090e12 100%);
+            color: var(--ivory);
+            overflow: hidden;
+            user-select: none;
+        }
+
+        .font-serif-tc { font-family: 'Noto Serif TC', serif; }
+
+        .glass-panel {
+            background: var(--glass);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 20px 55px rgba(0, 0, 0, 0.45);
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.035);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: rgba(240, 238, 233, 0.85);
+            transition: all 0.25s ease;
+        }
+        .nav-btn:hover {
+            background: rgba(141, 166, 156, 0.16);
+            border-color: rgba(141, 166, 156, 0.35);
+            color: #fff;
+            transform: translateY(-1px);
+        }
+
+        .sound-btn {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.25s ease;
+        }
+        .sound-btn:hover {
+            background: rgba(255, 255, 255, 0.09);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+        .sound-btn.active {
+            background: rgba(141, 166, 156, 0.22);
+            border-color: rgba(141, 166, 156, 0.55);
+            box-shadow: 0 0 18px rgba(141, 166, 156, 0.18);
+            color: #f4f7f5;
+        }
+
+        input[type="range"] {
+            accent-color: #9cb5aa;
+        }
+
+        @keyframes modalIn {
+            from { opacity: 0; transform: translateY(10px) scale(0.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .animate-modal { animation: modalIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+        @keyframes toastFade {
+            0% { opacity: 0; transform: translate(-50%, 10px); }
+            12% { opacity: 1; transform: translate(-50%, 0); }
+            85% { opacity: 1; transform: translate(-50%, 0); }
+            100% { opacity: 0; transform: translate(-50%, -8px); }
+        }
+        .toast-anim { animation: toastFade 4.2s ease forwards; }
+
+        .piano-white {
+            background: linear-gradient(180deg, #f3f1ec 0%, #e4e0d7 100%);
+            color: #334145;
+            border: 1px solid rgba(15, 23, 28, 0.25);
+            border-radius: 0 0 10px 10px;
+            transition: transform 0.06s ease, background 0.1s ease;
+        }
+        .piano-white.pressed, .piano-white:active {
+            background: linear-gradient(180deg, #dce6e1 0%, #c6d6cf 100%);
+            transform: translateY(2px);
+        }
+        .piano-black {
+            background: linear-gradient(180deg, #252f35 0%, #12181c 100%);
+            color: #cbd5d1;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 0 0 7px 7px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+            transition: transform 0.06s ease, background 0.1s ease;
+        }
+        .piano-black.pressed, .piano-black:active {
+            background: linear-gradient(180deg, #3c4d49 0%, #24302d 100%);
+            transform: translateY(2px);
+        }
+
+        .worry-pill {
+            border: 1px solid rgba(186, 200, 193, 0.2);
+            background: rgba(255, 255, 255, 0.04);
+            color: rgba(226, 232, 228, 0.8);
+            transition: all 0.2s ease;
+        }
+        .worry-pill.active {
+            background: rgba(141, 166, 156, 0.28);
+            border-color: rgba(168, 193, 183, 0.65);
+            color: #f4f7f5;
+        }
+        .key-pill {
+            border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.04);
+            color: rgba(240,238,233,0.75);
+            transition: all 0.2s ease;
+        }
+        .key-pill.active {
+            background: rgba(141, 166, 156, 0.28);
+            border-color: rgba(168, 193, 183, 0.65);
+            color: #fff;
+        }
+
+        /* Custom subtle scrollbar */
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 99px; }
+    </style>
+</head>
+<body class="w-screen h-screen relative flex flex-col justify-between p-3 md:p-6">
+
+    <!-- Fullscreen Interactive Canvas -->
+    <canvas id="sceneCanvas" class="absolute inset-0 w-full h-full z-0 cursor-crosshair"></canvas>
+
+    <!-- Floating Whisper / Echo Toast -->
+    <div id="floatingEcho" class="fixed top-24 left-1/2 -translate-x-1/2 z-40 pointer-events-none hidden max-w-md w-[90%] text-center">
+        <div class="glass-panel rounded-full px-6 py-3 border border-amber-200/20">
+            <p id="floatingEchoText" class="font-serif-tc text-sm md:text-base text-stone-100 tracking-wide"></p>
+        </div>
+    </div>
+
+    <!-- Top Navigation Bar -->
+    <header class="relative z-10 max-w-6xl w-full mx-auto glass-panel rounded-2xl px-4 md:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-[#8da69c]/15 border border-[#8da69c]/30 flex items-center justify-center text-[#b8cdc4]">
+                <i data-lucide="cloud-rain" class="w-5 h-5"></i>
+            </div>
+            <div>
+                <h1 class="font-serif-tc text-base md:text-lg tracking-[0.18em] text-[#f0eee9]">雨夜聽瀾</h1>
+                <p class="text-[11px] tracking-[0.15em] text-stone-400">RAINY WAVE SANCTUARY</p>
+            </div>
+        </div>
+
+        <nav class="flex flex-wrap items-center gap-1.5 md:gap-2">
+            <button id="openCardBtn" class="nav-btn rounded-xl px-3 py-2 text-xs md:text-sm flex items-center gap-1.5">
+                <span>📖</span><span class="font-serif-tc tracking-wider">雨夜拾光卡</span>
+            </button>
+            <button id="openBreathBtn" class="nav-btn rounded-xl px-3 py-2 text-xs md:text-sm flex items-center gap-1.5">
+                <span>🌀</span><span class="font-serif-tc tracking-wider">呼吸練習</span>
+            </button>
+            <button id="openWorryBtn" class="nav-btn rounded-xl px-3 py-2 text-xs md:text-sm flex items-center gap-1.5">
+                <span>🍃</span><span class="font-serif-tc tracking-wider">煩憂盡釋</span>
+            </button>
+            <button id="openLanternBtn" class="nav-btn rounded-xl px-3 py-2 text-xs md:text-sm flex items-center gap-1.5">
+                <span>🏮</span><span class="font-serif-tc tracking-wider">夜空許願燈</span>
+            </button>
+            <button id="openCapsuleBtn" class="nav-btn rounded-xl px-3 py-2 text-xs md:text-sm flex items-center gap-1.5 relative">
+                <span>⏳</span><span class="font-serif-tc tracking-wider">未來時光機</span>
+                <span id="capsuleBadge" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-300 shadow-[0_0_8px_#fcd34d]"></span>
+            </button>
+            <button id="openBackupBtn" title="跨電腦記憶備份與還原" class="nav-btn rounded-xl p-2 text-stone-300 hover:text-white flex items-center gap-1">
+                <i data-lucide="archive" class="w-4 h-4"></i>
+            </button>
+        </nav>
+    </header>
+
+    <!-- Bottom Sound Mixer Dock -->
+    <footer class="relative z-10 max-w-6xl w-full mx-auto glass-panel rounded-2xl p-3 md:p-4">
+        <div class="flex flex-col lg:flex-row items-center justify-between gap-3">
+            <!-- 6 Ambient Sounds + Piano Studio + Custom Tracks -->
+            <div class="flex flex-wrap items-center justify-center gap-2 w-full lg:w-auto">
+                <button data-sound="waves" class="sound-btn px-3 py-2 rounded-xl text-xs md:text-sm flex items-center gap-1.5">
+                    <span>🌊</span><span>海浪拍岸</span>
+                </button>
+                <button data-sound="musicbox" class="sound-btn px-3 py-2 rounded-xl text-xs md:text-sm flex items-center gap-1.5">
+                    <span>🎼</span><span>微光音樂盒</span>
+                </button>
+                <button data-sound="chime" class="sound-btn px-3 py-2 rounded-xl text-xs md:text-sm flex items-center gap-1.5">
+                    <span>🎐</span><span>低音竹風鈴</span>
+                </button>
+                <button data-sound="cello" class="sound-btn px-3 py-2 rounded-xl text-xs md:text-sm flex items-center gap-1.5">
+                    <span>🎻</span><span>暖冬大提琴</span>
+                </button>
+                <button data-sound="guitar" class="sound-btn px-3 py-2 rounded-xl text-xs md:text-sm flex items-center gap-1.5">
+                    <span>🎸</span><span>晚風木吉他</span>
+                </button>
+                <button data-sound="aurora" class="sound-btn px-3 py-2 rounded-xl text-xs md:text-sm flex items-center gap-1.5">
+                    <span>🌌</span><span>極光夜風</span>
+                </button>
+                <button id="openPianoBtn" class="sound-btn px-3 py-2 rounded-xl text-xs md:text-sm flex items-center gap-1.5 border-[#8da69c]/35 text-[#cfe0d9]">
+                    <span>🎹</span><span>柔霧鋼琴</span>
+                </button>
+                <div id="customTrackBar" class="flex flex-wrap items-center gap-2"></div>
+            </div>
+
+            <!-- Master Volume -->
+            <div class="flex items-center gap-3 bg-black/25 border border-white/10 rounded-xl px-3.5 py-2 w-full sm:w-52 shrink-0">
+                <i data-lucide="volume-2" class="w-4 h-4 text-stone-400"></i>
+                <input id="masterVolume" type="range" min="0" max="1" step="0.01" value="0.72" class="w-full h-1.5 bg-white/15 rounded-lg cursor-pointer">
+                <span id="masterVolText" class="text-[11px] text-stone-400 w-8 text-right">72%</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ================================================================
+         MODAL 1: 📖 雨夜拾光卡 (直接抽卡 + 低調新增/管理卡牌 + 支援刪除預設卡)
+    ================================================================ -->
+    <div id="cardModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/55 backdrop-blur-sm">
+        <div class="glass-panel rounded-3xl max-w-lg w-full p-6 md:p-8 relative animate-modal">
+            <button data-close="cardModal" class="absolute top-4 right-4 p-2 text-stone-400 hover:text-white rounded-full hover:bg-white/10 transition">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <!-- Draw View (Default) -->
+            <div id="cardDrawView" class="text-center pt-2">
+                <p id="cardTag" class="text-xs tracking-[0.25em] text-[#9cb5aa] mb-5">放慢腳步</p>
+                <h2 id="cardQuote" class="font-serif-tc text-xl md:text-2xl leading-relaxed text-[#f0eee9] my-6 px-2">
+                    「生命裡每一朵花都有自己的花期，你不需要趕上任何人的時鐘。」
+                </h2>
+                <div class="h-px w-full bg-white/10 my-6"></div>
+                <p class="text-[11px] tracking-[0.2em] text-amber-200/80 mb-2">今日靜心小練習</p>
+                <p id="cardPractice" class="text-sm text-stone-300 leading-relaxed mb-7">
+                    點一盞暖金天燈，把心願交給今晚的夜空。
+                </p>
+
+                <div class="flex gap-3">
+                    <button id="nextCardBtn" class="flex-1 py-2.5 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-sm text-stone-200 transition">
+                        再抽一張
+                    </button>
+                    <button id="acceptCardBtn" class="flex-1 py-2.5 rounded-xl bg-[#8da69c]/25 hover:bg-[#8da69c]/40 border border-[#8da69c]/40 text-sm text-stone-100 transition">
+                        收下微光
+                    </button>
+                </div>
+
+                <!-- Subtle low-key add/manage card button -->
+                <div class="mt-5 flex justify-center">
+                    <button id="openCardManageBtn" class="text-[11px] text-stone-500 hover:text-stone-300 transition tracking-wider flex items-center gap-1">
+                        <span>＋ 新增 / 管理卡牌</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Manage / Add Card View -->
+            <div id="cardManageView" class="hidden pt-1">
+                <div class="flex items-center justify-between mb-4 pr-8">
+                    <button id="backToCardDrawBtn" class="text-xs text-stone-400 hover:text-white flex items-center gap-1 transition">
+                        <span>← 返回抽卡</span>
+                    </button>
+                    <button id="resetCardsBtn" class="text-[11px] text-stone-400 hover:text-amber-200 transition">
+                        恢復預設卡牌
+                    </button>
+                </div>
+
+                <div class="space-y-2.5 mb-5">
+                    <input id="newCardTag" type="text" maxlength="20" placeholder="主題標籤（例：溫柔提醒）" class="w-full rounded-xl bg-black/30 border border-white/10 px-3.5 py-2 text-sm text-stone-100 placeholder-stone-500 focus:outline-none focus:border-[#8da69c]/50">
+                    <textarea id="newCardQuote" rows="2" placeholder="輸入療癒主語錄..." class="w-full rounded-xl bg-black/30 border border-white/10 px-3.5 py-2 text-sm text-stone-100 placeholder-stone-500 focus:outline-none focus:border-[#8da69c]/50 resize-none"></textarea>
+                    <input id="newCardPractice" type="text" placeholder="今日靜心小練習（選填）" class="w-full rounded-xl bg-black/30 border border-white/10 px-3.5 py-2 text-sm text-stone-100 placeholder-stone-500 focus:outline-none focus:border-[#8da69c]/50">
+                    <button id="addCardBtn" class="w-full py-2 rounded-xl bg-[#8da69c]/30 hover:bg-[#8da69c]/45 border border-[#8da69c]/45 text-sm text-stone-100 transition">
+                        新增這張拾光卡
+                    </button>
+                </div>
+
+                <div class="border-t border-white/10 pt-3">
+                    <p class="text-[11px] text-stone-400 mb-2">所有卡牌（<span id="cardTotalCount">0</span> 張，皆可刪除）</p>
+                    <div id="cardManageList" class="max-h-48 overflow-y-auto space-y-2 pr-1"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================================================================
+         MODAL 2: 🌀 呼吸練習 (每次重新打開循環次數歸 0)
+    ================================================================ -->
+    <div id="breathModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/55 backdrop-blur-sm">
+        <div class="glass-panel rounded-3xl max-w-md w-full p-6 md:p-8 text-center relative animate-modal">
+            <button data-close="breathModal" class="absolute top-4 right-4 p-2 text-stone-400 hover:text-white rounded-full hover:bg-white/10 transition">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <h2 class="font-serif-tc text-xl tracking-[0.2em] text-[#f0eee9] mb-4">呼吸練習</h2>
+
+            <div class="flex justify-center gap-2 mb-7">
+                <button data-breath="478" class="key-pill active px-3.5 py-1.5 rounded-full text-xs">4-7-8 助眠</button>
+                <button data-breath="4444" class="key-pill px-3.5 py-1.5 rounded-full text-xs">4-4-4-4 平衡</button>
+            </div>
+
+            <div class="relative w-44 h-44 mx-auto flex items-center justify-center mb-6">
+                <div id="breathOrb" class="w-24 h-24 rounded-full bg-gradient-to-br from-[#9cb5aa]/60 to-[#4a6660]/40 border border-[#cde0d7]/40 shadow-[0_0_40px_rgba(141,166,156,0.3)] transition-transform duration-1000 ease-in-out flex items-center justify-center">
+                    <span id="breathSec" class="font-serif-tc text-2xl text-white">0</span>
+                </div>
+            </div>
+
+            <p id="breathPhase" class="font-serif-tc text-lg tracking-[0.18em] text-[#cfe0d9] mb-2">準備好了嗎</p>
+            <p class="text-xs text-stone-400 mb-6">已完成循環：<span id="breathCount" class="text-stone-200 font-medium">0</span> 次</p>
+
+            <button id="toggleBreathBtn" class="w-full py-2.5 rounded-xl bg-[#8da69c]/28 hover:bg-[#8da69c]/42 border border-[#8da69c]/45 text-sm text-stone-100 transition">
+                開始呼吸
+            </button>
+        </div>
+    </div>
+
+    <!-- ================================================================
+         MODAL 3: 🍃 煩憂盡釋 (極簡霧鼠尾草配色 + 4 種膠囊 + 0.4x–2.2x 滑桿)
+    ================================================================ -->
+    <div id="worryModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/55 backdrop-blur-sm">
+        <div class="glass-panel rounded-3xl max-w-md w-full p-7 relative animate-modal">
+            <button data-close="worryModal" class="absolute top-4 right-4 p-2 text-stone-400 hover:text-white rounded-full hover:bg-white/10 transition">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <h2 class="font-serif-tc text-xl tracking-[0.2em] text-center text-[#f0eee9] mb-5">煩憂盡釋</h2>
+
+            <textarea id="worryInput" rows="3" placeholder="寫下今晚想放下的壓力或煩惱..." class="w-full rounded-2xl bg-white/[0.04] border border-white/10 px-4 py-3 text-sm text-stone-100 placeholder-stone-500 focus:outline-none focus:border-[#9cb5aa]/50 resize-none mb-4 transition-all duration-700"></textarea>
+
+            <div class="flex flex-wrap justify-center gap-2 mb-5">
+                <button data-style="stardust" class="worry-pill active px-3 py-1.5 rounded-full text-xs">✨ 星塵</button>
+                <button data-style="raindrop" class="worry-pill px-3 py-1.5 rounded-full text-xs">🌧️ 雨滴</button>
+                <button data-style="breeze" class="worry-pill px-3 py-1.5 rounded-full text-xs">🍃 微風</button>
+                <button data-style="bubble" class="worry-pill px-3 py-1.5 rounded-full text-xs">🫧 泡沫</button>
+            </div>
+
+            <div class="flex items-center gap-3 mb-6 px-1">
+                <span class="text-xs text-stone-400 shrink-0">顆粒大小</span>
+                <input id="worrySizeSlider" type="range" min="0.4" max="2.2" step="0.1" value="1.0" class="w-full h-1.5 bg-white/15 rounded-lg cursor-pointer">
+                <span id="worrySizeVal" class="text-xs text-[#cfe0d9] w-9 text-right">1.0x</span>
+            </div>
+
+            <button id="releaseWorryBtn" class="w-full py-2.5 rounded-2xl bg-gradient-to-r from-[#7e988d]/45 to-[#9ab0a6]/35 hover:from-[#7e988d]/60 hover:to-[#9ab0a6]/50 border border-[#b4c9c0]/35 text-sm tracking-[0.15em] text-[#f4f7f5] transition">
+                輕輕釋放
+            </button>
+
+            <p class="text-[11px] text-center text-stone-500 mt-4">文字會在消散後徹底抹去，不留任何紀錄。</p>
+        </div>
+    </div>
+
+    <!-- ================================================================
+         MODAL 4: 🏮 夜空許願燈 (純粹暖金寫實天燈 + 願望紀錄本刪除同步星辰)
+    ================================================================ -->
+    <div id="lanternModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/55 backdrop-blur-sm">
+        <div class="glass-panel rounded-3xl max-w-md w-full p-6 md:p-7 relative animate-modal">
+            <button data-close="lanternModal" class="absolute top-4 right-4 p-2 text-stone-400 hover:text-white rounded-full hover:bg-white/10 transition">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <div class="flex items-center gap-2 mb-5 pr-8">
+                <button id="tabLanternWrite" class="key-pill active px-3.5 py-1.5 rounded-full text-xs">點亮天燈</button>
+                <button id="tabLanternList" class="key-pill px-3.5 py-1.5 rounded-full text-xs">📜 我的願望紀錄本</button>
+            </div>
+
+            <div id="lanternWriteView">
+                <h2 class="font-serif-tc text-xl tracking-[0.2em] text-amber-100 mb-2">夜空許願燈</h2>
+                <p class="text-xs text-stone-400 mb-4">點亮後天燈會緩緩升空，平滑縮小並化為夜空中長存的暖金亮星。</p>
+                <textarea id="wishInput" rows="3" maxlength="80" placeholder="寫下一個今晚想託付給夜空的心願..." class="w-full rounded-2xl bg-black/30 border border-amber-200/15 px-4 py-3 text-sm text-stone-100 placeholder-stone-500 focus:outline-none focus:border-amber-200/45 resize-none mb-5"></textarea>
+                <button id="launchLanternBtn" class="w-full py-2.5 rounded-xl bg-amber-300/20 hover:bg-amber-300/32 border border-amber-200/40 text-sm text-amber-100 tracking-[0.15em] transition">
+                    點亮並施放暖金天燈
+                </button>
+            </div>
+
+            <div id="lanternListView" class="hidden">
+                <div id="wishListContainer" class="max-h-64 overflow-y-auto space-y-2.5 pr-1"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================================================================
+         MODAL 5: ⏳ 未來時光機 (預設當下日期時間 + 1分鐘~30年 + 可刪除 + 獨立閱讀彈窗)
+    ================================================================ -->
+    <div id="capsuleModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/55 backdrop-blur-sm">
+        <div class="glass-panel rounded-3xl max-w-lg w-full p-6 md:p-7 relative animate-modal">
+            <button data-close="capsuleModal" class="absolute top-4 right-4 p-2 text-stone-400 hover:text-white rounded-full hover:bg-white/10 transition">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <h2 class="font-serif-tc text-xl tracking-[0.2em] text-[#f0eee9] mb-1">未來時光機</h2>
+            <p class="text-xs text-stone-400 mb-4">封存一封給未來的信，時間到達後即可點擊開啟閱讀。</p>
+
+            <textarea id="capsuleInput" rows="3" placeholder="親愛的未來的自己..." class="w-full rounded-2xl bg-black/30 border border-white/10 px-4 py-3 text-sm text-stone-100 placeholder-stone-500 focus:outline-none focus:border-[#9cb5aa]/50 resize-none mb-3"></textarea>
+
+            <div class="flex flex-wrap items-center gap-1.5 mb-3">
+                <button data-offset="min:1" class="capsule-preset key-pill px-2.5 py-1 rounded-full text-[11px]">1 分鐘後</button>
+                <button data-offset="day:1" class="capsule-preset key-pill px-2.5 py-1 rounded-full text-[11px]">1 天後</button>
+                <button data-offset="day:7" class="capsule-preset key-pill px-2.5 py-1 rounded-full text-[11px]">7 天後</button>
+                <button data-offset="day:30" class="capsule-preset key-pill px-2.5 py-1 rounded-full text-[11px]">30 天後</button>
+                <button data-offset="year:1" class="capsule-preset key-pill px-2.5 py-1 rounded-full text-[11px]">1 年後</button>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 mb-4">
+                <button id="saveCapsuleBtn" class="flex-1 py-2.5 rounded-xl bg-[#8da69c]/28 hover:bg-[#8da69c]/42 border border-[#8da69c]/45 text-sm text-stone-100 transition">
+                    封存信件
+                </button>
+                <input id="capsuleDateTime" type="datetime-local" class="rounded-xl bg-black/35 border border-white/15 px-3 py-2 text-xs text-stone-200 focus:outline-none focus:border-[#9cb5aa]/50">
+            </div>
+
+            <div class="border-t border-white/10 pt-3">
+                <p class="text-[11px] text-stone-400 mb-2">我的時光膠囊清單</p>
+                <div id="capsuleList" class="max-h-44 overflow-y-auto space-y-2 pr-1"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Capsule Reader Modal -->
+    <div id="capsuleReaderModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-black/65 backdrop-blur-sm">
+        <div class="glass-panel rounded-3xl max-w-md w-full p-7 relative border border-amber-200/25 animate-modal">
+            <button data-close="capsuleReaderModal" class="absolute top-4 right-4 p-2 text-stone-400 hover:text-white rounded-full hover:bg-white/10 transition">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <p class="text-[11px] tracking-[0.2em] text-amber-200/80 mb-1">🔓 已解鎖的時光信件</p>
+            <p id="readerDate" class="text-xs text-stone-400 mb-4"></p>
+            <div class="bg-black/25 rounded-2xl p-4 border border-white/10 max-h-64 overflow-y-auto">
+                <p id="readerContent" class="font-serif-tc text-base leading-relaxed text-[#f0eee9] whitespace-pre-wrap"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================================================================
+         MODAL 6: 🎹 柔霧毛氈鋼琴工坊 (大調切換 + 等響度補償 + 錄製)
+    ================================================================ -->
+    <div id="pianoModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/55 backdrop-blur-sm">
+        <div class="glass-panel rounded-3xl max-w-2xl w-full p-6 md:p-7 relative animate-modal">
+            <button data-close="pianoModal" class="absolute top-4 right-4 p-2 text-stone-400 hover:text-white rounded-full hover:bg-white/10 transition">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pr-8">
+                <div>
+                    <h2 class="font-serif-tc text-xl tracking-[0.18em] text-[#f0eee9]">柔霧鋼琴工坊</h2>
+                    <p class="text-[11px] text-stone-400">支援鍵盤 A-K（白鍵）W/E/T/Y/U（黑鍵）長按延音</p>
+                </div>
+                <div class="flex items-center gap-1.5" id="pianoKeyBar">
+                    <button data-key="C" class="key-pill active px-2.5 py-1 rounded-full text-xs">C</button>
+                    <button data-key="F" class="key-pill px-2.5 py-1 rounded-full text-xs">F</button>
+                    <button data-key="G" class="key-pill px-2.5 py-1 rounded-full text-xs">G</button>
+                    <button data-key="D" class="key-pill px-2.5 py-1 rounded-full text-xs">D</button>
+                    <button data-key="Eb" class="key-pill px-2.5 py-1 rounded-full text-xs">E♭</button>
+                </div>
+            </div>
+
+            <!-- Piano Keyboard -->
+            <div id="pianoBoard" class="relative h-44 w-full max-w-lg mx-auto mb-5 select-none"></div>
+
+            <!-- Recorder Controls -->
+            <div class="flex flex-wrap items-center justify-center gap-2 border-t border-white/10 pt-4">
+                <button id="recBtn" class="px-3.5 py-2 rounded-xl border border-rose-300/30 bg-rose-400/15 hover:bg-rose-400/25 text-xs text-rose-100 transition">
+                    ● 開始錄製
+                </button>
+                <button id="previewRecBtn" class="px-3.5 py-2 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-xs text-stone-200 transition disabled:opacity-40" disabled>
+                    ▶ 試聽
+                </button>
+                <input id="recNameInput" type="text" maxlength="16" placeholder="曲目名稱（例：雨夜小調）" class="rounded-xl bg-black/30 border border-white/10 px-3 py-2 text-xs text-stone-100 placeholder-stone-500 focus:outline-none focus:border-[#9cb5aa]/50 w-40">
+                <button id="saveRecBtn" class="px-3.5 py-2 rounded-xl bg-[#8da69c]/30 hover:bg-[#8da69c]/45 border border-[#8da69c]/45 text-xs text-stone-100 transition disabled:opacity-40" disabled>
+                    加入音效列
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================================================================
+         MODAL 7: 📦 跨電腦記憶備份與還原
+    ================================================================ -->
+    <div id="backupModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/55 backdrop-blur-sm">
+        <div class="glass-panel rounded-3xl max-w-sm w-full p-6 relative animate-modal">
+            <button data-close="backupModal" class="absolute top-4 right-4 p-2 text-stone-400 hover:text-white rounded-full hover:bg-white/10 transition">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <h2 class="font-serif-tc text-lg tracking-[0.18em] text-[#f0eee9] mb-2">跨電腦記憶備份</h2>
+            <p class="text-xs text-stone-400 leading-relaxed mb-5">
+                一鍵打包並下載所有自訂鋼琴曲目、拾光卡、夜空願望與亮星，以及未來時光機信件。換電腦後匯入即可完整還原。
+            </p>
+            <div class="space-y-2.5">
+                <button id="exportBackupBtn" class="w-full py-2.5 rounded-xl bg-[#8da69c]/28 hover:bg-[#8da69c]/42 border border-[#8da69c]/45 text-sm text-stone-100 transition">
+                    下載記憶備份檔（.json）
+                </button>
+                <label class="block w-full py-2.5 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-sm text-center text-stone-200 cursor-pointer transition">
+                    匯入記憶檔還原
+                    <input id="importBackupInput" type="file" accept=".json" class="hidden">
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        /* ================================================================
+           STORAGE KEYS & HELPERS
+        ================================================================ */
+        const KEYS = {
+            CARDS: 'rw_cards_v2',
+            WISHES: 'rw_wishes_v2',
+            CAPSULES: 'rw_capsules_v2',
+            TRACKS: 'rw_tracks_v2'
+        };
+
+        const DEFAULT_CARDS = [
+            { id: 'd1', tag: '放慢腳步', quote: '生命裡每一朵花都有自己的花期，你不需要趕上任何人的時鐘。', practice: '點一盞暖金天燈，把心願交給今晚的夜空。' },
+            { id: 'd2', tag: '自我接納', quote: '今晚的你不用做到完美，能安然呼吸、平安回家，就已經很棒了。', practice: '輕輕把手放在胸口，感受三次緩慢的起伏。' },
+            { id: 'd3', tag: '情緒安放', quote: '那些暫時說不出口的委屈，就交給雨聲與漣漪替你溫柔接住。', practice: '打開「煩憂盡釋」，選一種喜歡的方式讓它散去。' },
+            { id: 'd4', tag: '靜心陪伴', quote: '世界有時很吵，但只要回到這裡，這片靜謐夜雨永遠為你留一盞燈。', practice: '調低螢幕亮度，打開海浪與低音竹風鈴聽兩分鐘。' },
+            { id: 'd5', tag: '微光勇氣', quote: '就算前方的路還有些霧，只要照亮眼前這一步就足夠了。', practice: '寫一句鼓勵的話，封存進「未來時光機」。' },
+            { id: 'd6', tag: '溫柔提醒', quote: '休息不是停滯，而是靈魂為了走更遠的路，在雨夜裡安靜蓄水。', practice: '試著做一輪 4-7-8 助眠呼吸，讓肩膀慢慢垂下。' },
+            { id: 'd7', tag: '夜晚微光', quote: '再漆黑的夜空，只要有一顆星在閃爍，就代表希望從未離開。', practice: '抬頭看看畫布上那些屬於你的暖金小星點。' },
+            { id: 'd8', tag: '剛剛好的自己', quote: '允許自己偶爾感到脆弱，那正是你依然真誠感受世界的證明。', practice: '喝一口溫水，對自己說聲「今天辛苦了」。' },
+            { id: 'd9', tag: '留白哲學', quote: '不必急著把所有答案都在今晚想通，把問題留給明天與微風。', practice: '閉上眼睛，數著遠處雨滴落水時的同心圓。' },
+            { id: 'd10', tag: '溫柔界線', quote: '把力氣留給真正愛你的人與自己，不用討好每一朵經過的烏雲。', practice: '在心裡默念：「我值得被溫柔以待。」' }
+        ];
+
+        const NIGHT_ECHOES = [
+            '夜空已經溫柔接住了你的心願，願微光陪你走過每一段路。',
+            '這盞燈替你留住了今晚的勇氣，時間到了，答案會自己綻放。',
+            '你許下的每一個盼望，都正在看不見的地方悄悄發芽。',
+            '今晚的風很輕，星光很亮，願你睡得安穩、夢得溫柔。',
+            '宇宙聽見了你的聲音，現在只要放心把明天交給時間。'
+        ];
+
+        const WORRY_ECHOES = [
+            '已經隨今晚的雨霧散去了，心是不是輕了一點？',
+            '那些重量不屬於你了，只把平靜留給今晚的自己。',
+            '呼吸慢下來吧，煩惱已經化作無害的微塵。',
+            '你做得很好了，今晚就安心讓思緒落地。'
+        ];
+
+        function loadJSON(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw ? JSON.parse(raw) : fallback;
+            } catch { return fallback; }
+        }
+        function saveJSON(key, val) {
+            localStorage.setItem(key, JSON.stringify(val));
+        }
+
+        function showFloatingEcho(text) {
+            const box = document.getElementById('floatingEcho');
+            const label = document.getElementById('floatingEchoText');
+            label.textContent = text;
+            box.classList.remove('hidden', 'toast-anim');
+            void box.offsetWidth;
+            box.classList.add('toast-anim');
+            clearTimeout(window._echoTimer);
+            window._echoTimer = setTimeout(() => box.classList.add('hidden'), 4300);
+        }
+
+        /* ================================================================
+           MODAL OPEN / CLOSE HELPERS
+        ================================================================ */
+        function openModal(id) {
+            const el = document.getElementById(id);
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        }
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+            if (id === 'breathModal') stopBreath();
+        }
+        document.querySelectorAll('[data-close]').forEach(btn => {
+            btn.addEventListener('click', () => closeModal(btn.dataset.close));
+        });
+        document.querySelectorAll('.fixed.inset-0').forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) closeModal(modal.id);
+            });
+        });
+
+        /* ================================================================
+           1. CANVAS: STARS, RIPPLES, DISSOLVE PARTICLES, GOLDEN LANTERNS
+        ================================================================ */
+        const canvas = document.getElementById('sceneCanvas');
+        const ctx = canvas.getContext('2d');
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+        window.addEventListener('resize', () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        });
+
+        // Ambient background stars
+        const bgStars = Array.from({ length: 65 }, () => ({
+            x: Math.random(),
+            y: Math.random() * 0.58,
+            r: Math.random() * 1.2 + 0.3,
+            phase: Math.random() * Math.PI * 2,
+            speed: 0.008 + Math.random() * 0.015
+        }));
+
+        const ripples = [];
+        const dissolveParticles = [];
+        const activeLanterns = [];
+        let wishes = loadJSON(KEYS.WISHES, []);
+
+        function addRipple(x, y, maxR = 65) {
+            ripples.push({ x, y, r: 2, maxR, alpha: 0.85, speed: 0.9 + Math.random() * 0.7 });
+        }
+
+        window.addEventListener('mousemove', (e) => {
+            if (Math.random() < 0.16 && e.target === canvas) addRipple(e.clientX, e.clientY, 45);
+        });
+        window.addEventListener('click', (e) => {
+            if (e.target === canvas) {
+                for (let i = 0; i < 3; i++) {
+                    setTimeout(() => addRipple(e.clientX + (Math.random() * 18 - 9), e.clientY + (Math.random() * 18 - 9), 70), i * 95);
+                }
+            }
+        });
+        setInterval(() => {
+            if (ripples.length < 18) addRipple(Math.random() * width, height * (0.45 + Math.random() * 0.5), 55);
+        }, 900);
+
+        function spawnDissolve(style, sizeMult) {
+            const cx = width / 2;
+            const cy = height / 2;
+            const count = style === 'raindrop' ? 65 : 55;
+            for (let i = 0; i < count; i++) {
+                dissolveParticles.push({
+                    style,
+                    x: cx + (Math.random() - 0.5) * 260,
+                    y: cy + (Math.random() - 0.5) * 90,
+                    vx: style === 'breeze' ? (1.2 + Math.random() * 1.8) : (Math.random() - 0.5) * 1.1,
+                    vy: style === 'raindrop' ? (2.2 + Math.random() * 2.5) : -(0.5 + Math.random() * 1.4),
+                    size: (Math.random() * 3.5 + 2) * sizeMult,
+                    alpha: 0.85 + Math.random() * 0.15,
+                    decay: 0.006 + Math.random() * 0.007,
+                    rot: Math.random() * Math.PI * 2
+                });
+            }
+        }
+
+        function drawGoldenLantern(x, y, scale, text) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(scale, scale);
+
+            // Outer warm candlelight halo
+            const halo = ctx.createRadialGradient(0, 0, 4, 0, 0, 62);
+            halo.addColorStop(0, 'rgba(255, 224, 150, 0.58)');
+            halo.addColorStop(0.45, 'rgba(245, 178, 86, 0.22)');
+            halo.addColorStop(1, 'rgba(245, 178, 86, 0)');
+            ctx.fillStyle = halo;
+            ctx.beginPath();
+            ctx.arc(0, 0, 62, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Tapered traditional sky lantern body
+            ctx.beginPath();
+            ctx.moveTo(-12, -24);
+            ctx.quadraticCurveTo(-24, -14, -19, 10);
+            ctx.lineTo(-10, 22);
+            ctx.lineTo(10, 22);
+            ctx.lineTo(19, 10);
+            ctx.quadraticCurveTo(24, -14, 12, -24);
+            ctx.closePath();
+
+            const bodyGrad = ctx.createRadialGradient(0, 12, 2, 0, -2, 32);
+            bodyGrad.addColorStop(0, '#fff7dc');
+            bodyGrad.addColorStop(0.4, '#ffd984');
+            bodyGrad.addColorStop(0.85, '#df9842');
+            bodyGrad.addColorStop(1, '#a96326');
+            ctx.fillStyle = bodyGrad;
+            ctx.fill();
+
+            // Bamboo ribs
+            ctx.strokeStyle = 'rgba(130, 72, 25, 0.28)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(0, -24); ctx.lineTo(0, 22);
+            ctx.moveTo(-10, -22); ctx.quadraticCurveTo(-13, 0, -5, 22);
+            ctx.moveTo(10, -22); ctx.quadraticCurveTo(13, 0, 5, 22);
+            ctx.stroke();
+
+            // Base frame & inner flame
+            ctx.strokeStyle = 'rgba(90, 52, 22, 0.7)';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(-10, 22); ctx.lineTo(10, 22);
+            ctx.stroke();
+
+            ctx.fillStyle = '#fff9e6';
+            ctx.beginPath();
+            ctx.arc(0, 18, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+
+            // Short truncated wish text beneath lantern
+            if (text && scale > 0.35) {
+                const maxLen = 10;
+                const display = text.length > maxLen ? text.slice(0, maxLen) + '...' : text;
+                ctx.save();
+                ctx.globalAlpha = Math.min(1, (scale - 0.3) * 1.4);
+                ctx.font = '12px "Noto Serif TC", serif';
+                ctx.textAlign = 'center';
+                ctx.fillStyle = 'rgba(255, 238, 198, 0.9)';
+                ctx.fillText(display, x, y + 32 * scale + 12);
+                ctx.restore();
+            }
+        }
+
+        function animateCanvas() {
+            ctx.clearRect(0, 0, width, height);
+
+            // Ambient twinkling stars
+            for (const s of bgStars) {
+                s.phase += s.speed;
+                const a = 0.2 + 0.45 * (0.5 + 0.5 * Math.sin(s.phase));
+                ctx.beginPath();
+                ctx.arc(s.x * width, s.y * height, s.r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(235, 240, 235, ${a})`;
+                ctx.fill();
+            }
+
+            // Persistent wish stars synced with wishes list
+            for (const w of wishes) {
+                if (w.star && !w.flying) {
+                    const sx = w.star.nx * width;
+                    const sy = w.star.ny * height;
+                    const pulse = 0.78 + 0.22 * Math.sin(Date.now() * 0.002 + w.star.phase);
+                    const g = ctx.createRadialGradient(sx, sy, 0.5, sx, sy, 14);
+                    g.addColorStop(0, `rgba(255, 242, 200, ${0.95 * pulse})`);
+                    g.addColorStop(0.4, `rgba(245, 200, 110, ${0.42 * pulse})`);
+                    g.addColorStop(1, 'rgba(245, 200, 110, 0)');
+                    ctx.fillStyle = g;
+                    ctx.beginPath();
+                    ctx.arc(sx, sy, 14, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#fff9e6';
+                    ctx.beginPath();
+                    ctx.arc(sx, sy, 2.2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            // Water ripples
+            for (let i = ripples.length - 1; i >= 0; i--) {
+                const rp = ripples[i];
+                rp.r += rp.speed;
+                rp.alpha = Math.max(0, 1 - rp.r / rp.maxR);
+                ctx.beginPath();
+                ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+                ctx.strokeStyle = `rgba(166, 196, 185, ${rp.alpha * 0.38})`;
+                ctx.lineWidth = 1.25;
+                ctx.stroke();
+                if (rp.alpha <= 0) ripples.splice(i, 1);
+            }
+
+            // Dissolve particles (4 styles)
+            for (let i = dissolveParticles.length - 1; i >= 0; i--) {
+                const p = dissolveParticles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.alpha -= p.decay;
+                if (p.alpha <= 0) {
+                    dissolveParticles.splice(i, 1);
+                    continue;
+                }
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, p.alpha);
+                if (p.style === 'stardust') {
+                    ctx.fillStyle = '#ece6d1';
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size * 0.7, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (p.style === 'raindrop') {
+                    ctx.strokeStyle = '#a8c2ba';
+                    ctx.lineWidth = Math.max(1, p.size * 0.35);
+                    ctx.beginPath();
+                    ctx.moveTo(p.x, p.y);
+                    ctx.lineTo(p.x - 1, p.y + p.size * 2.8);
+                    ctx.stroke();
+                } else if (p.style === 'breeze') {
+                    p.rot += 0.04;
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rot);
+                    ctx.fillStyle = '#9cb8ac';
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, p.size * 1.4, p.size * 0.55, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    ctx.strokeStyle = 'rgba(218, 232, 226, 0.85)';
+                    ctx.lineWidth = 1.1;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size * 1.1, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
+
+            // Flying sky lanterns (smoothly shrinking into their exact star position)
+            for (let i = activeLanterns.length - 1; i >= 0; i--) {
+                const l = activeLanterns[i];
+                l.progress = Math.min(1, l.progress + 0.0028);
+                const ease = 1 - Math.pow(1 - l.progress, 2.1);
+                const sway = Math.sin(l.progress * 7 + l.phase) * 14 * (1 - l.progress);
+                const curX = l.startX + (l.targetX - l.startX) * ease + sway;
+                const curY = l.startY + (l.targetY - l.startY) * ease;
+                const curScale = 1.0 - 0.78 * ease; // Smooth continuous shrink from 1.0 to 0.22
+
+                drawGoldenLantern(curX, curY, curScale, l.text);
+
+                if (l.progress >= 1) {
+                    const targetWish = wishes.find(w => w.id === l.wishId);
+                    if (targetWish) {
+                        targetWish.flying = false;
+                        targetWish.star = { nx: l.targetX / width, ny: l.targetY / height, phase: l.phase };
+                        saveJSON(KEYS.WISHES, wishes);
+                    }
+                    activeLanterns.splice(i, 1);
+                }
+            }
+
+            requestAnimationFrame(animateCanvas);
+        }
+
+        /* ================================================================
+           2. WEB AUDIO API: 6 AMBIENT SOUNDS + FELT PIANO STUDIO
+        ================================================================ */
+        let audioCtx = null;
+        let masterGain = null;
+        const activeSounds = {};
+
+        function ensureAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                masterGain = audioCtx.createGain();
+                masterGain.gain.value = parseFloat(document.getElementById('masterVolume').value);
+                masterGain.connect(audioCtx.destination);
+            }
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        document.getElementById('masterVolume').addEventListener('input', (e) => {
+            const v = parseFloat(e.target.value);
+            document.getElementById('masterVolText').textContent = Math.round(v * 100) + '%';
+            if (masterGain) masterGain.gain.setTargetAtTime(v, audioCtx.currentTime, 0.04);
+        });
+
+        function createNoiseBuffer(type = 'pink') {
+            const len = audioCtx.sampleRate * 2;
+            const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+            const data = buf.getChannelData(0);
+            if (type === 'brown') {
+                let last = 0;
+                for (let i = 0; i < len; i++) {
+                    const white = Math.random() * 2 - 1;
+                    data[i] = (last + 0.02 * white) / 1.02;
+                    last = data[i];
+                    data[i] *= 3.2;
+                }
+            } else {
+                let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
+                for (let i = 0; i < len; i++) {
+                    const white = Math.random() * 2 - 1;
+                    b0 = 0.99886*b0 + white*0.0555179;
+                    b1 = 0.99332*b1 + white*0.0750759;
+                    b2 = 0.96900*b2 + white*0.1538520;
+                    b3 = 0.86650*b3 + white*0.3104856;
+                    b4 = 0.55000*b4 + white*0.5329522;
+                    b5 = -0.7616*b5 - white*0.0168980;
+                    data[i] = (b0+b1+b2+b3+b4+b5+b6+white*0.5362) * 0.11;
+                    b6 = white*0.115926;
+                }
+            }
+            return buf;
+        }
+
+        function startAmbient(type) {
+            ensureAudio();
+            const g = audioCtx.createGain();
+            g.gain.setValueAtTime(0.001, audioCtx.currentTime);
+            g.connect(masterGain);
+            const stops = [];
+            let timer = null;
+
+            if (type === 'waves') {
+                const src = audioCtx.createBufferSource();
+                src.buffer = createNoiseBuffer('brown'); src.loop = true;
+                const f = audioCtx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 420;
+                const lfo = audioCtx.createOscillator(); lfo.frequency.value = 0.12;
+                const lfoG = audioCtx.createGain(); lfoG.gain.value = 260;
+                lfo.connect(lfoG); lfoG.connect(f.frequency);
+                src.connect(f); f.connect(g);
+                src.start(); lfo.start();
+                g.gain.linearRampToValueAtTime(0.45, audioCtx.currentTime + 0.8);
+                stops.push(() => { src.stop(); lfo.stop(); });
+            } else if (type === 'aurora') {
+                const src = audioCtx.createBufferSource();
+                src.buffer = createNoiseBuffer('pink'); src.loop = true;
+                const f = audioCtx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 340; f.Q.value = 3.2;
+                const lfo = audioCtx.createOscillator(); lfo.frequency.value = 0.08;
+                const lfoG = audioCtx.createGain(); lfoG.gain.value = 180;
+                lfo.connect(lfoG); lfoG.connect(f.frequency);
+                src.connect(f); f.connect(g);
+                src.start(); lfo.start();
+                g.gain.linearRampToValueAtTime(0.4, audioCtx.currentTime + 0.8);
+                stops.push(() => { src.stop(); lfo.stop(); });
+            } else if (type === 'musicbox') {
+                const notes = [523.25, 659.25, 783.99, 987.77, 783.99, 659.25];
+                let idx = 0;
+                g.gain.value = 0.25;
+                timer = setInterval(() => {
+                    const osc = audioCtx.createOscillator();
+                    const ng = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.value = notes[idx++ % notes.length];
+                    ng.gain.setValueAtTime(0.001, audioCtx.currentTime);
+                    ng.gain.linearRampToValueAtTime(0.28, audioCtx.currentTime + 0.02);
+                    ng.gain.exponentialRampToValueAtTime(0.0008, audioCtx.currentTime + 2.2);
+                    osc.connect(ng); ng.connect(g);
+                    osc.start(); osc.stop(audioCtx.currentTime + 2.3);
+                }, 900);
+            } else if (type === 'chime') {
+                const notes = [261.63, 293.66, 329.63, 392.00, 440.00];
+                g.gain.value = 0.65;
+                timer = setInterval(() => {
+                    const freq = notes[Math.floor(Math.random() * notes.length)];
+                    const osc = audioCtx.createOscillator();
+                    const f = audioCtx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq * 1.5; f.Q.value = 2;
+                    const ng = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.value = freq;
+                    ng.gain.setValueAtTime(0.001, audioCtx.currentTime);
+                    ng.gain.linearRampToValueAtTime(0.45, audioCtx.currentTime + 0.015);
+                    ng.gain.exponentialRampToValueAtTime(0.0008, audioCtx.currentTime + 2.6);
+                    osc.connect(f); f.connect(ng); ng.connect(g);
+                    osc.start(); osc.stop(audioCtx.currentTime + 2.7);
+                }, 1700);
+            } else if (type === 'cello') {
+                const chords = [[196, 246.94], [220, 261.63], [174.61, 220], [196, 246.94]];
+                let ci = 0;
+                g.gain.value = 0.24;
+                const playChord = () => {
+                    const freqs = chords[ci++ % chords.length];
+                    freqs.forEach(fr => {
+                        const osc = audioCtx.createOscillator();
+                        const f = audioCtx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 420;
+                        const ng = audioCtx.createGain();
+                        osc.type = 'sawtooth'; osc.frequency.value = fr;
+                        ng.gain.setValueAtTime(0.001, audioCtx.currentTime);
+                        ng.gain.linearRampToValueAtTime(0.18, audioCtx.currentTime + 1.2);
+                        ng.gain.linearRampToValueAtTime(0.001, audioCtx.currentTime + 4.4);
+                        osc.connect(f); f.connect(ng); ng.connect(g);
+                        osc.start(); osc.stop(audioCtx.currentTime + 4.5);
+                    });
+                };
+                playChord();
+                timer = setInterval(playChord, 4400);
+            } else if (type === 'guitar') {
+                const notes = [196, 246.94, 293.66, 392, 329.63, 246.94];
+                let gi = 0;
+                g.gain.value = 0.28;
+                timer = setInterval(() => {
+                    const osc = audioCtx.createOscillator();
+                    const f = audioCtx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 1100;
+                    const ng = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.value = notes[gi++ % notes.length];
+                    ng.gain.setValueAtTime(0.001, audioCtx.currentTime);
+                    ng.gain.linearRampToValueAtTime(0.32, audioCtx.currentTime + 0.015);
+                    ng.gain.exponentialRampToValueAtTime(0.0008, audioCtx.currentTime + 1.8);
+                    osc.connect(f); f.connect(ng); ng.connect(g);
+                    osc.start(); osc.stop(audioCtx.currentTime + 1.9);
+                }, 620);
+            }
+
+            return {
+                stop() {
+                    if (timer) clearInterval(timer);
+                    try { g.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.12); } catch {}
+                    setTimeout(() => { stops.forEach(fn => { try { fn(); } catch {} }); }, 400);
+                }
+            };
+        }
+
+        document.querySelectorAll('[data-sound]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const type = btn.dataset.sound;
+                if (activeSounds[type]) {
+                    activeSounds[type].stop();
+                    delete activeSounds[type];
+                    btn.classList.remove('active');
+                } else {
+                    activeSounds[type] = startAmbient(type);
+                    btn.classList.add('active');
+                }
+            });
+        });
+
+        /* ================================================================
+           3. FELT PIANO STUDIO (Keys C/F/G/D/Eb + Warm Tone + Record)
+        ================================================================ */
+        const MAJOR_OFFSETS = { C: 0, F: 5, G: 7, D: 2, Eb: 3 };
+        const WHITE_SEMITONES = [0, 2, 4, 5, 7, 9, 11, 12];
+        const BLACK_SEMITONES = [
+            { semi: 1, leftPct: 9 },
+            { semi: 3, leftPct: 21.5 },
+            { semi: 6, leftPct: 46.5 },
+            { semi: 8, leftPct: 59 },
+            { semi: 10, leftPct: 71.5 }
+        ];
+        const WHITE_KEYS = ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k'];
+        const BLACK_KEYS = ['w', 'e', 't', 'y', 'u'];
+        const NOTE_NAMES = ['C', 'C#', 'D', 'E♭', 'E', 'F', 'F#', 'G', 'A♭', 'A', 'B♭', 'B'];
+
+        let currentKey = 'C';
+        let pianoDelay = null;
+        let pianoBus = null;
+        const heldNotes = new Map();
+        let isRecording = false;
+        let recStartTime = 0;
+        let recEvents = [];
+        let customTracks = loadJSON(KEYS.TRACKS, []);
+        const activeCustomTimers = {};
+
+        function ensurePianoBus() {
+            ensureAudio();
+            if (!pianoBus) {
+                pianoBus = audioCtx.createGain();
+                pianoBus.gain.value = 1.65;
+                const comp = audioCtx.createDynamicsCompressor();
+                comp.threshold.value = -16;
+                comp.ratio.value = 3;
+                pianoDelay = audioCtx.createDelay();
+                pianoDelay.delayTime.value = 0.24;
+                const fb = audioCtx.createGain(); fb.gain.value = 0.22;
+                const wet = audioCtx.createGain(); wet.gain.value = 0.18;
+                pianoBus.connect(comp);
+                pianoBus.connect(pianoDelay);
+                pianoDelay.connect(fb); fb.connect(pianoDelay);
+                pianoDelay.connect(wet); wet.connect(comp);
+                comp.connect(masterGain);
+            }
+        }
+
+        function midiToFreq(midi) { return 440 * Math.pow(2, (midi - 69) / 12); }
+
+        function startFeltPianoNote(midi) {
+            ensurePianoBus();
+            const freq = midiToFreq(midi);
+            const t = audioCtx.currentTime;
+
+            // Equal-loudness compensation: warm boost for lower notes, gentle cap on high notes
+            const norm = Math.max(0, Math.min(1, (midi - 58) / 20));
+            const peakGain = 0.56 - norm * 0.28;
+
+            const env = audioCtx.createGain();
+            env.gain.setValueAtTime(0.0001, t);
+            env.gain.linearRampToValueAtTime(peakGain, t + 0.025);
+            env.gain.exponentialRampToValueAtTime(peakGain * 0.45, t + 0.9);
+            env.gain.exponentialRampToValueAtTime(0.0008, t + 5.8);
+
+            const lp = audioCtx.createBiquadFilter();
+            lp.type = 'lowpass';
+            lp.frequency.setValueAtTime(1600 - norm * 250, t);
+            lp.frequency.exponentialRampToValueAtTime(520, t + 2.2);
+
+            const osc1 = audioCtx.createOscillator();
+            osc1.type = 'triangle';
+            osc1.frequency.setValueAtTime(freq, t);
+
+            const osc2 = audioCtx.createOscillator();
+            osc2.type = 'sine';
+            osc2.frequency.setValueAtTime(freq, t);
+            osc2.detune.setValueAtTime(3.5, t);
+
+            osc1.connect(lp); osc2.connect(lp);
+            lp.connect(env); env.connect(pianoBus);
+            osc1.start(t); osc2.start(t);
+
+            return () => {
+                const rt = audioCtx.currentTime;
+                try {
+                    env.gain.cancelScheduledValues(rt);
+                    env.gain.setValueAtTime(Math.max(0.001, env.gain.value), rt);
+                    env.gain.exponentialRampToValueAtTime(0.0008, rt + 0.85);
+                    osc1.stop(rt + 0.9); osc2.stop(rt + 0.9);
+                } catch {}
+            };
+        }
+
+        function renderPianoKeyboard() {
+            const board = document.getElementById('pianoBoard');
+            const rootMidi = 60 + MAJOR_OFFSETS[currentKey];
+            let html = '<div class="flex h-full w-full">';
+            WHITE_SEMITONES.forEach((semi, i) => {
+                const midi = rootMidi + semi;
+                const name = NOTE_NAMES[midi % 12];
+                html += `<button data-midi="${midi}" data-kb="${WHITE_KEYS[i]}" class="piano-white flex-1 h-full flex flex-col justify-end items-center pb-3 text-[11px] font-medium">
+                    <span>${name}</span>
+                    <span class="text-[9px] opacity-45 mt-0.5 uppercase">${WHITE_KEYS[i]}</span>
+                </button>`;
+            });
+            html += '</div>';
+            BLACK_SEMITONES.forEach((b, i) => {
+                const midi = rootMidi + b.semi;
+                const name = NOTE_NAMES[midi % 12];
+                html += `<button data-midi="${midi}" data-kb="${BLACK_KEYS[i]}" style="left:${b.leftPct}%;width:8%;" class="piano-black absolute top-0 h-[58%] flex flex-col justify-end items-center pb-2 text-[9px] z-10">
+                    <span>${name}</span>
+                </button>`;
+            });
+            board.innerHTML = html;
+
+            board.querySelectorAll('button').forEach(btn => {
+                const midi = parseInt(btn.dataset.midi, 10);
+                const press = (e) => {
+                    e.preventDefault();
+                    if (heldNotes.has(midi)) return;
+                    const rel = startFeltPianoNote(midi);
+                    heldNotes.set(midi, { rel, start: performance.now() });
+                    btn.classList.add('pressed');
+                    if (isRecording) recEvents.push({ midi, t: (performance.now() - recStartTime) / 1000, d: 0.7 });
+                };
+                const release = () => {
+                    const h = heldNotes.get(midi);
+                    if (!h) return;
+                    h.rel();
+                    heldNotes.delete(midi);
+                    btn.classList.remove('pressed');
+                };
+                btn.addEventListener('pointerdown', press);
+                btn.addEventListener('pointerup', release);
+                btn.addEventListener('pointerleave', release);
+            });
+        }
+
+        document.querySelectorAll('#pianoKeyBar button').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('#pianoKeyBar button').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentKey = btn.dataset.key;
+                renderPianoKeyboard();
+            });
+        });
+
+        window.addEventListener('keydown', (e) => {
+            if (document.getElementById('pianoModal').classList.contains('hidden')) return;
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+            const k = e.key.toLowerCase();
+            if (e.repeat) return;
+            const btn = document.querySelector(`#pianoBoard [data-kb="${k}"]`);
+            if (btn) btn.dispatchEvent(new PointerEvent('pointerdown'));
+        });
+        window.addEventListener('keyup', (e) => {
+            const btn = document.querySelector(`#pianoBoard [data-kb="${e.key.toLowerCase()}"]`);
+            if (btn) btn.dispatchEvent(new PointerEvent('pointerup'));
+        });
+
+        document.getElementById('openPianoBtn').addEventListener('click', () => {
+            renderPianoKeyboard();
+            openModal('pianoModal');
+        });
+
+        document.getElementById('recBtn').addEventListener('click', () => {
+            const btn = document.getElementById('recBtn');
+            if (!isRecording) {
+                isRecording = true;
+                recEvents = [];
+                recStartTime = performance.now();
+                btn.textContent = '■ 停止錄製';
+                document.getElementById('previewRecBtn').disabled = true;
+                document.getElementById('saveRecBtn').disabled = true;
+            } else {
+                isRecording = false;
+                btn.textContent = '● 開始錄製';
+                const has = recEvents.length > 0;
+                document.getElementById('previewRecBtn').disabled = !has;
+                document.getElementById('saveRecBtn').disabled = !has;
+            }
+        });
+
+        function playSequence(events) {
+            events.forEach(ev => {
+                setTimeout(() => {
+                    const rel = startFeltPianoNote(ev.midi);
+                    setTimeout(rel, (ev.d || 0.7) * 1000);
+                }, ev.t * 1000);
+            });
+        }
+
+        document.getElementById('previewRecBtn').addEventListener('click', () => {
+            if (recEvents.length) playSequence(recEvents);
+        });
+
+        function renderCustomTracks() {
+            const bar = document.getElementById('customTrackBar');
+            bar.innerHTML = customTracks.map(tr => `
+                <div class="sound-btn ${activeCustomTimers[tr.id] ? 'active' : ''} pl-3 pr-1.5 py-1.5 rounded-xl text-xs flex items-center gap-1.5">
+                    <button onclick="toggleCustomTrack('${tr.id}')" class="flex items-center gap-1">
+                        <span>🎵</span><span>${tr.name}</span>
+                    </button>
+                    <button onclick="deleteCustomTrack('${tr.id}')" title="刪除曲目" class="p-0.5 text-stone-400 hover:text-rose-300 rounded">×</button>
+                </div>
+            `).join('');
+        }
+
+        window.toggleCustomTrack = (id) => {
+            if (activeCustomTimers[id]) {
+                clearInterval(activeCustomTimers[id]);
+                delete activeCustomTimers[id];
+            } else {
+                const tr = customTracks.find(t => t.id === id);
+                if (!tr) return;
+                playSequence(tr.events);
+                const loopMs = Math.max(2500, (tr.events[tr.events.length - 1].t + 1.5) * 1000);
+                activeCustomTimers[id] = setInterval(() => playSequence(tr.events), loopMs);
+            }
+            renderCustomTracks();
+        };
+
+        window.deleteCustomTrack = (id) => {
+            if (activeCustomTimers[id]) {
+                clearInterval(activeCustomTimers[id]);
+                delete activeCustomTimers[id];
+            }
+            customTracks = customTracks.filter(t => t.id !== id);
+            saveJSON(KEYS.TRACKS, customTracks);
+            renderCustomTracks();
+        };
+
+        document.getElementById('saveRecBtn').addEventListener('click', () => {
+            if (!recEvents.length) return;
+            const name = document.getElementById('recNameInput').value.trim() || `鋼琴小曲 ${customTracks.length + 1}`;
+            customTracks.push({ id: 'tr_' + Date.now(), name, events: recEvents });
+            saveJSON(KEYS.TRACKS, customTracks);
+            document.getElementById('recNameInput').value = '';
+            recEvents = [];
+            document.getElementById('previewRecBtn').disabled = true;
+            document.getElementById('saveRecBtn').disabled = true;
+            renderCustomTracks();
+            showFloatingEcho(`已將「${name}」加入下方音效列`);
+        });
+
+        /* ================================================================
+           4. 📖 雨夜拾光卡 (直接抽卡 + 低調管理新增/刪除含預設)
+        ================================================================ */
+        let cards = loadJSON(KEYS.CARDS, null);
+        if (!cards) { cards = [...DEFAULT_CARDS]; saveJSON(KEYS.CARDS, cards); }
+        let cardIdx = -1;
+
+        function drawRandomCard() {
+            const tagEl = document.getElementById('cardTag');
+            const quoteEl = document.getElementById('cardQuote');
+            const pracEl = document.getElementById('cardPractice');
+            if (!cards.length) {
+                tagEl.textContent = '空白牌堆';
+                quoteEl.textContent = '「目前沒有拾光卡，點下方新增一張屬於你的語錄吧。」';
+                pracEl.textContent = '隨時也可以點擊恢復預設卡牌。';
+                return;
+            }
+            let next;
+            if (cards.length === 1) next = 0;
+            else {
+                do { next = Math.floor(Math.random() * cards.length); } while (next === cardIdx);
+            }
+            cardIdx = next;
+            const c = cards[cardIdx];
+            tagEl.textContent = c.tag;
+            quoteEl.textContent = `「${c.quote}」`;
+            pracEl.textContent = c.practice || '靜靜聽一會兒雨聲，讓心慢慢沉澱下來。';
+        }
+
+        function renderCardManageList() {
+            document.getElementById('cardTotalCount').textContent = cards.length;
+            const list = document.getElementById('cardManageList');
+            if (!cards.length) {
+                list.innerHTML = '<p class="text-xs text-stone-500 text-center py-4">牌堆目前是空的</p>';
+                return;
+            }
+            list.innerHTML = cards.map(c => `
+                <div class="flex items-start justify-between gap-2 bg-white/[0.03] border border-white/10 rounded-xl px-3 py-2">
+                    <div class="min-w-0">
+                        <p class="text-[11px] text-[#9cb5aa]">${c.tag}</p>
+                        <p class="text-xs text-stone-200 truncate">${c.quote}</p>
+                    </div>
+                    <button onclick="deleteCard('${c.id}')" class="text-xs text-stone-500 hover:text-rose-300 shrink-0 px-1">刪除</button>
+                </div>
+            `).join('');
+        }
+
+        window.deleteCard = (id) => {
+            cards = cards.filter(c => c.id !== id);
+            saveJSON(KEYS.CARDS, cards);
+            renderCardManageList();
+        };
+
+        document.getElementById('openCardBtn').addEventListener('click', () => {
+            document.getElementById('cardDrawView').classList.remove('hidden');
+            document.getElementById('cardManageView').classList.add('hidden');
+            drawRandomCard();
+            openModal('cardModal');
+        });
+        document.getElementById('nextCardBtn').addEventListener('click', drawRandomCard);
+        document.getElementById('acceptCardBtn').addEventListener('click', () => {
+            closeModal('cardModal');
+            for (let i = 0; i < 3; i++) setTimeout(() => addRipple(width / 2, height / 2, 110 + i * 25), i * 160);
+        });
+        document.getElementById('openCardManageBtn').addEventListener('click', () => {
+            document.getElementById('cardDrawView').classList.add('hidden');
+            document.getElementById('cardManageView').classList.remove('hidden');
+            renderCardManageList();
+        });
+        document.getElementById('backToCardDrawBtn').addEventListener('click', () => {
+            document.getElementById('cardManageView').classList.add('hidden');
+            document.getElementById('cardDrawView').classList.remove('hidden');
+            drawRandomCard();
+        });
+        document.getElementById('addCardBtn').addEventListener('click', () => {
+            const tag = document.getElementById('newCardTag').value.trim() || '雨夜微光';
+            const quote = document.getElementById('newCardQuote').value.trim();
+            const practice = document.getElementById('newCardPractice').value.trim();
+            if (!quote) return;
+            cards.unshift({ id: 'c_' + Date.now(), tag, quote, practice });
+            saveJSON(KEYS.CARDS, cards);
+            document.getElementById('newCardTag').value = '';
+            document.getElementById('newCardQuote').value = '';
+            document.getElementById('newCardPractice').value = '';
+            renderCardManageList();
+        });
+        document.getElementById('resetCardsBtn').addEventListener('click', () => {
+            cards = [...DEFAULT_CARDS];
+            saveJSON(KEYS.CARDS, cards);
+            renderCardManageList();
+        });
+
+        /* ================================================================
+           5. 🌀 呼吸練習 (每次重新進入循環歸 0)
+        ================================================================ */
+        let breathMode = '478';
+        let breathRunning = false;
+        let breathTimer = null;
+        let breathCycles = 0;
+
+        const BREATH_PATTERNS = {
+            '478': [{ label: '吸氣', sec: 4, scale: 1.48 }, { label: '屏息', sec: 7, scale: 1.48 }, { label: '吐氣', sec: 8, scale: 0.92 }],
+            '4444': [{ label: '吸氣', sec: 4, scale: 1.48 }, { label: '屏息', sec: 4, scale: 1.48 }, { label: '吐氣', sec: 4, scale: 0.92 }, { label: '屏息', sec: 4, scale: 0.92 }]
+        };
+
+        function stopBreath() {
+            breathRunning = false;
+            clearInterval(breathTimer);
+            document.getElementById('toggleBreathBtn').textContent = '開始呼吸';
+            document.getElementById('breathPhase').textContent = '準備好了嗎';
+            document.getElementById('breathSec').textContent = '0';
+            document.getElementById('breathOrb').style.transform = 'scale(1)';
+        }
+
+        function startBreath() {
+            const pattern = BREATH_PATTERNS[breathMode];
+            let stepIdx = 0;
+            let rem = pattern[0].sec;
+            breathRunning = true;
+            document.getElementById('toggleBreathBtn').textContent = '停止練習';
+
+            const applyPhase = () => {
+                const ph = pattern[stepIdx];
+                document.getElementById('breathPhase').textContent = ph.label;
+                document.getElementById('breathSec').textContent = rem;
+                const orb = document.getElementById('breathOrb');
+                orb.style.transitionDuration = `${ph.sec}s`;
+                orb.style.transform = `scale(${ph.scale})`;
+                addRipple(width / 2, height / 2, 120);
+            };
+            applyPhase();
+
+            breathTimer = setInterval(() => {
+                rem--;
+                if (rem <= 0) {
+                    stepIdx++;
+                    if (stepIdx >= pattern.length) {
+                        stepIdx = 0;
+                        breathCycles++;
+                        document.getElementById('breathCount').textContent = breathCycles;
+                    }
+                    rem = pattern[stepIdx].sec;
+                    applyPhase();
+                } else {
+                    document.getElementById('breathSec').textContent = rem;
+                }
+            }, 1000);
+        }
+
+        document.querySelectorAll('[data-breath]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('[data-breath]').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                breathMode = btn.dataset.breath;
+                if (breathRunning) { stopBreath(); startBreath(); }
+            });
+        });
+
+        document.getElementById('openBreathBtn').addEventListener('click', () => {
+            stopBreath();
+            breathCycles = 0;
+            document.getElementById('breathCount').textContent = '0';
+            openModal('breathModal');
+        });
+        document.getElementById('toggleBreathBtn').addEventListener('click', () => {
+            if (breathRunning) stopBreath(); else startBreath();
+        });
+
+        /* ================================================================
+           6. 🍃 煩憂盡釋
+        ================================================================ */
+        let worryStyle = 'stardust';
+        document.querySelectorAll('.worry-pill').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.worry-pill').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                worryStyle = btn.dataset.style;
+            });
+        });
+        document.getElementById('worrySizeSlider').addEventListener('input', (e) => {
+            document.getElementById('worrySizeVal').textContent = parseFloat(e.target.value).toFixed(1) + 'x';
+        });
+        document.getElementById('openWorryBtn').addEventListener('click', () => openModal('worryModal'));
+        document.getElementById('releaseWorryBtn').addEventListener('click', () => {
+            const sizeMult = parseFloat(document.getElementById('worrySizeSlider').value);
+            const inp = document.getElementById('worryInput');
+            inp.style.filter = 'blur(8px)';
+            inp.style.opacity = '0.2';
+            spawnDissolve(worryStyle, sizeMult);
+            setTimeout(() => {
+                inp.value = '';
+                inp.style.filter = '';
+                inp.style.opacity = '1';
+                closeModal('worryModal');
+                showFloatingEcho(WORRY_ECHOES[Math.floor(Math.random() * WORRY_ECHOES.length)]);
+            }, 520);
+        });
+
+        /* ================================================================
+           7. 🏮 夜空許願燈 (純粹暖金天燈 + 同步移除夜空星辰)
+        ================================================================ */
+        function renderWishList() {
+            const box = document.getElementById('wishListContainer');
+            if (!wishes.length) {
+                box.innerHTML = '<p class="text-xs text-stone-500 text-center py-8">還沒有點亮的天燈願望</p>';
+                return;
+            }
+            box.innerHTML = wishes.map(w => `
+                <div class="bg-white/[0.03] border border-white/10 rounded-xl p-3 flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                        <p class="text-xs text-stone-100 leading-relaxed">${w.text}</p>
+                        <p class="text-[10px] text-stone-500 mt-1">${w.date} ${w.fulfilled ? '· ✨ 已實現' : ''}</p>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button onclick="toggleWishFulfill('${w.id}')" class="text-[11px] text-amber-200/80 hover:text-amber-200 px-1.5">${w.fulfilled ? '還原' : '實現'}</button>
+                        <button onclick="deleteWish('${w.id}')" class="text-[11px] text-stone-500 hover:text-rose-300 px-1.5">刪除</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.toggleWishFulfill = (id) => {
+            const w = wishes.find(x => x.id === id);
+            if (w) { w.fulfilled = !w.fulfilled; saveJSON(KEYS.WISHES, wishes); renderWishList(); }
+        };
+        window.deleteWish = (id) => {
+            wishes = wishes.filter(x => x.id !== id);
+            const idx = activeLanterns.findIndex(l => l.wishId === id);
+            if (idx !== -1) activeLanterns.splice(idx, 1);
+            saveJSON(KEYS.WISHES, wishes);
+            renderWishList();
+        };
+
+        document.getElementById('openLanternBtn').addEventListener('click', () => {
+            document.getElementById('lanternWriteView').classList.remove('hidden');
+            document.getElementById('lanternListView').classList.add('hidden');
+            document.getElementById('tabLanternWrite').classList.add('active');
+            document.getElementById('tabLanternList').classList.remove('active');
+            openModal('lanternModal');
+        });
+        document.getElementById('tabLanternWrite').addEventListener('click', () => {
+            document.getElementById('lanternWriteView').classList.remove('hidden');
+            document.getElementById('lanternListView').classList.add('hidden');
+            document.getElementById('tabLanternWrite').classList.add('active');
+            document.getElementById('tabLanternList').classList.remove('active');
+        });
+        document.getElementById('tabLanternList').addEventListener('click', () => {
+            document.getElementById('lanternWriteView').classList.add('hidden');
+            document.getElementById('lanternListView').classList.remove('hidden');
+            document.getElementById('tabLanternList').classList.add('active');
+            document.getElementById('tabLanternWrite').classList.remove('active');
+            renderWishList();
+        });
+        document.getElementById('launchLanternBtn').addEventListener('click', () => {
+            const text = document.getElementById('wishInput').value.trim();
+            if (!text) return;
+            const id = 'w_' + Date.now();
+            const now = new Date();
+            const wish = {
+                id,
+                text,
+                date: `${now.getFullYear()}/${now.getMonth()+1}/${now.getDate()}`,
+                fulfilled: false,
+                flying: true,
+                star: null
+            };
+            wishes.unshift(wish);
+            saveJSON(KEYS.WISHES, wishes);
+
+            activeLanterns.push({
+                wishId: id,
+                text,
+                startX: width * (0.35 + Math.random() * 0.3),
+                startY: height - 90,
+                targetX: width * (0.12 + Math.random() * 0.76),
+                targetY: height * (0.14 + Math.random() * 0.28),
+                progress: 0,
+                phase: Math.random() * Math.PI * 2
+            });
+
+            document.getElementById('wishInput').value = '';
+            closeModal('lanternModal');
+            showFloatingEcho(NIGHT_ECHOES[Math.floor(Math.random() * NIGHT_ECHOES.length)]);
+        });
+
+        /* ================================================================
+           8. ⏳ 未來時光機
+        ================================================================ */
+        let capsules = loadJSON(KEYS.CAPSULES, []);
+
+        function toLocalInputValue(date) {
+            const pad = n => String(n).padStart(2, '0');
+            return `${date.getFullYear()}-${pad(date.getMonth()+1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+        }
+
+        function setDefaultCapsuleTime() {
+            document.getElementById('capsuleDateTime').value = toLocalInputValue(new Date());
+        }
+
+        function renderCapsules() {
+            const list = document.getElementById('capsuleList');
+            const now = Date.now();
+            let hasUnlocked = false;
+            if (!capsules.length) {
+                list.innerHTML = '<p class="text-xs text-stone-500 text-center py-4">目前沒有封存的信件</p>';
+                document.getElementById('capsuleBadge').classList.add('hidden');
+                return;
+            }
+            list.innerHTML = capsules.map(c => {
+                const unlocked = now >= c.unlockAt;
+                if (unlocked) hasUnlocked = true;
+                const d = new Date(c.unlockAt);
+                const label = `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+                return `
+                    <div onclick="${unlocked ? `openCapsuleReader('${c.id}')` : ''}" class="${unlocked ? 'cursor-pointer border-amber-200/35 hover:bg-amber-200/[0.06]' : 'border-white/10 opacity-80'} bg-white/[0.03] border rounded-xl px-3 py-2.5 flex items-center justify-between gap-2 transition">
+                        <div class="min-w-0">
+                            <p class="text-xs ${unlocked ? 'text-amber-100' : 'text-stone-300'}">${unlocked ? '🔓 已解鎖 · 點擊開啟信件' : '🔒 封存中'}</p>
+                            <p class="text-[11px] text-stone-500">${label}</p>
+                        </div>
+                        <button onclick="event.stopPropagation(); deleteCapsule('${c.id}')" class="text-[11px] text-stone-500 hover:text-rose-300 px-1.5 shrink-0">刪除</button>
+                    </div>
+                `;
+            }).join('');
+            document.getElementById('capsuleBadge').classList.toggle('hidden', !hasUnlocked);
+        }
+
+        window.openCapsuleReader = (id) => {
+            const c = capsules.find(x => x.id === id);
+            if (!c) return;
+            const d = new Date(c.unlockAt);
+            document.getElementById('readerDate').textContent = `解鎖時間：${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+            document.getElementById('readerContent').textContent = c.text;
+            openModal('capsuleReaderModal');
+        };
+        window.deleteCapsule = (id) => {
+            capsules = capsules.filter(c => c.id !== id);
+            saveJSON(KEYS.CAPSULES, capsules);
+            renderCapsules();
+        };
+
+        document.querySelectorAll('.capsule-preset').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const [unit, valStr] = btn.dataset.offset.split(':');
+                const val = parseInt(valStr, 10);
+                const d = new Date();
+                if (unit === 'min') d.setMinutes(d.getMinutes() + val);
+                else if (unit === 'day') d.setDate(d.getDate() + val);
+                else if (unit === 'year') d.setFullYear(d.getFullYear() + val);
+                document.getElementById('capsuleDateTime').value = toLocalInputValue(d);
+            });
+        });
+
+        document.getElementById('openCapsuleBtn').addEventListener('click', () => {
+            setDefaultCapsuleTime();
+            renderCapsules();
+            openModal('capsuleModal');
+        });
+        document.getElementById('saveCapsuleBtn').addEventListener('click', () => {
+            const text = document.getElementById('capsuleInput').value.trim();
+            const dtVal = document.getElementById('capsuleDateTime').value;
+            if (!text || !dtVal) return;
+            const unlockAt = new Date(dtVal).getTime();
+            capsules.unshift({ id: 'cap_' + Date.now(), text, unlockAt });
+            saveJSON(KEYS.CAPSULES, capsules);
+            document.getElementById('capsuleInput').value = '';
+            setDefaultCapsuleTime();
+            renderCapsules();
+            showFloatingEcho('信件已溫柔封存進時光機');
+        });
+        setInterval(renderCapsules, 5000);
+
+        /* ================================================================
+           9. 📦 跨電腦記憶備份與還原
+        ================================================================ */
+        document.getElementById('openBackupBtn').addEventListener('click', () => openModal('backupModal'));
+        document.getElementById('exportBackupBtn').addEventListener('click', () => {
+            const payload = { cards, wishes, capsules, customTracks, exportedAt: new Date().toISOString() };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `rainy_wave_backup_${new Date().toISOString().slice(0,10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        });
+        document.getElementById('importBackupInput').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const data = JSON.parse(reader.result);
+                    if (Array.isArray(data.cards)) { cards = data.cards; saveJSON(KEYS.CARDS, cards); }
+                    if (Array.isArray(data.wishes)) { wishes = data.wishes; saveJSON(KEYS.WISHES, wishes); }
+                    if (Array.isArray(data.capsules)) { capsules = data.capsules; saveJSON(KEYS.CAPSULES, capsules); }
+                    if (Array.isArray(data.customTracks)) { customTracks = data.customTracks; saveJSON(KEYS.TRACKS, customTracks); }
+                    renderCustomTracks();
+                    renderCapsules();
+                    closeModal('backupModal');
+                    showFloatingEcho('記憶備份已成功還原！');
+                } catch {
+                    showFloatingEcho('備份檔格式無效，請確認檔案正確');
+                }
+            };
+            reader.readAsText(file);
+            e.target.value = '';
+        });
+
+        /* ================================================================
+           INIT
+        ================================================================ */
+        renderCustomTracks();
+        renderCapsules();
+        animateCanvas();
+    </script>
+</body>
+</html>
